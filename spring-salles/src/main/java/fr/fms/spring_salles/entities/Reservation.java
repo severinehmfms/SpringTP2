@@ -2,6 +2,7 @@ package fr.fms.spring_salles.entities;
 
 import jakarta.persistence.*;
 
+import java.time.LocalTime;
 import java.util.Date;
 
 @Entity
@@ -13,7 +14,8 @@ public class Reservation {
     private long id;
 
     private Date date;
-    //Voir pour horaire début et fin
+    private LocalTime horaireDebut;
+    private LocalTime horaireFin;
 
     //plusieurs réservations peuvent être liées à la même salle
     @ManyToOne
@@ -42,11 +44,29 @@ public class Reservation {
         this.date = date;
     }
 
+    public LocalTime getHoraireDebut() {
+        return horaireDebut;
+    }
+
+    public void setHoraireDebut(LocalTime horaireDebut) {
+        this.horaireDebut = horaireDebut;
+    }
+
+    public LocalTime getHoraireFin() {
+        return horaireFin;
+    }
+
+    public void setHoraireFin(LocalTime horaireFin) {
+        this.horaireFin = horaireFin;
+    }
+
     @Override
     public String toString() {
         return "Reservation{" +
                 "id=" + id +
                 ", date=" + date +
+                ", horaireDebut=" + horaireDebut +
+                ", horaireFin=" + horaireFin +
                 ", salle=" + salle +
                 '}';
     }
