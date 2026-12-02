@@ -22,6 +22,16 @@ public class Salle implements Serializable {
     //D'après ChatGPT ce constructeur vide sert à la création des tables par Hibernate
     public Salle(){}
 
+    /**
+     * Constructeur avec nom et capacité de la salle
+     * @param name
+     * @param capacity
+     */
+    public Salle(String name, int capacity) {
+        this.name = name;
+        this.capacity = capacity;
+    }
+
     public long getId() {
         return id;
     }
