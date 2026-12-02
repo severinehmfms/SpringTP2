@@ -20,11 +20,15 @@ public class SpringSallesApplication implements CommandLineRunner {
 	private final SalleService salleService;
 	private final ReservationService reservationService;
 
-    public SpringSallesApplication(SalleRepository salleRepository, ReservationRepository reservationRepository, SalleService salleService, ReservationService reservationService) {
+	//ConsoleAdmin
+	private final ConsoleAdmin consoleAdmin;
+
+    public SpringSallesApplication(SalleRepository salleRepository, ReservationRepository reservationRepository, SalleService salleService, ReservationService reservationService, ConsoleAdmin consoleAdmin) {
         this.salleRepository = salleRepository;
         this.reservationRepository = reservationRepository;
         this.salleService = salleService;
         this.reservationService = reservationService;
+        this.consoleAdmin = consoleAdmin;
     }
 
 
@@ -47,7 +51,7 @@ public class SpringSallesApplication implements CommandLineRunner {
 		//Initialisation des données sur les salles
 		initialisationData();
 		//TODO Appel de la console d'administration
-		
+		consoleAdmin.afficherMenu();
 	}
 
 }
