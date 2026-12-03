@@ -222,7 +222,7 @@ public class Functions {
     }
 
     //Fonction input_date modifiée pour l'exercice 2.2 Java avancée
-    public static Date input_date_fr_exceptions(Scanner scanner, String prompt) throws Exception{
+    public static Date input_date_fr_exceptions(Scanner scanner, String prompt, boolean future) throws Exception{
 
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
 
@@ -232,30 +232,61 @@ public class Functions {
         Date date = null;
         boolean isValid = false;
 
+        // On récupère aujourd'hui à minuit pour ignorer l'heure
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+
+        Date aujourdHui = cal.getTime();
+
         while (!isValid) {
 
             try {
-
                 System.out.println(prompt);
+                String dateSaisie = scanner.nextLine().trim();
 
-                String input_user = scanner.nextLine().trim();
-
-                if (!input_user.matches("\\d{2}/\\d{2}/\\d{4}")) {
-                    throw new ParseException("La date doit être au format dd/MM/yyyy", 0);
+                // Vérification du format
+                if (!dateSaisie.matches("\\d{2}/\\d{2}/\\d{4}")) {
+                    throw new ParseException(
+                            "Format attendu : dd/MM/yyyy", 0
+                    );
                 }
 
-                date = formatter.parse(input_user);
+                // Conversion en Date
+                date = formatter.parse(dateSaisie);
+
+                // Vérification de la date si future = true
+                if (future && date.before(aujourdHui)) {
+                    throw new ParseException(
+                            "La date ne peut pas être déjà passée", 0
+                    );
+                }
                 isValid = true;
 
             } catch (ParseException e) {
-                e.printStackTrace();
-                System.out.println(
-                        "ERREUR - La saisie doit être une date valide au format dd/MM/yyyy."
-                );
+                System.out.println("ERREUR : " + e.getMessage());
             }
         }
-
         return date;
+    }
+
+    /**
+     * Fonction qui retourne un créneau horaire
+     * @param scanner
+     * @param prompt
+     * @return  ArrayList<LocalTime> tableau contenant en 1ere position l'horaire de début et en 2ème position l'horaire de fin
+     */
+    public static ArrayList<LocalTime> inputCreneau(Scanner scanner, String prompt){
+        System.out.println("TODO A implémenter");
+
+        /*
+        if (heure.isAfter(LocalTime.of(12, 0))) {
+    System.out.println("Après midi");
+}
+        * */
+        return null;
     }
 
     /**
