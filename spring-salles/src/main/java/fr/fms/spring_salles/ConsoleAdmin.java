@@ -132,14 +132,14 @@ public class ConsoleAdmin {
      * Fonction qui affiche la liste des salles en fonction du créneau et/ou de la disponibilité sur une date et créneau donné
      */
     public void showSallesByForm() throws Exception {
-        Date search_date = null;
+        LocalDate search_date = null;
         int search_capacity = 0;
         List<Salle> lstResults = new ArrayList<>();
         //On demande à l'utilisateur s'il cherche pour un créneau précis? si oui , on lui demande date et créneaux
         if (Functions.input_yes_no(scanner,"Recherchez vous une salle pour un créneau précis ? ")) {
             System.out.println("Fonctionnalité non encore développée ");
             //On demande à l'utilisateur pour quelle date il cherche une salle
-            search_date = Functions.input_date_fr_exceptions(scanner, "Entrez la date au format jj/MM/aaaa", true);
+            search_date = Functions.input_local_date(scanner, "Entrez la date au format jj/MM/aaaa", true);
             //TODO On lui demande l'heure de début dans la plage horaire 8h-18h
             //TODO Ajouter heure mini 8h et heure maxi 18h dans les conditions !
             ArrayList<LocalTime> tabHours = Functions.inputCreneau(scanner, "Entrez l'heure de début au format HH:mm", "Entrez l'heure de fin au format HH:mm");
@@ -171,6 +171,10 @@ public class ConsoleAdmin {
         for (Salle s : lstResults) {
             System.out.println("Id : " + s.getId() + " - Nom : " + s.getName() + " - Capacité : " + s.getCapacity() + "\n");
         }
+
+        //TODO Ajouter un menu pour proposer à l'utilisateur de faire une reservation sur une salle exemple en tapant RESERVATION <idSalle>
+        //Récupérer la saisie de l'utilisateur si il a écrit ça, on renvoie sur méthode d'ajout de réservation avec en paramètre l'id rentré
+        //Si il a pas écrit ça on sort.
     }
 
     /**
