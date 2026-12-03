@@ -12,6 +12,10 @@ public class SalleService {
 
     private final SalleRepository salleRepository;
 
+    /**
+     * Constructeur du service avec injection des dépendances
+     * @param salleRepository
+     */
     public SalleService(SalleRepository salleRepository) {
         this.salleRepository = salleRepository;
     }
@@ -31,6 +35,14 @@ public class SalleService {
      */
     public List<Salle> getAllSalles() {
         return salleRepository.findAllByOrderByIdAsc();
+    }
+
+    /**
+     * Fonction qui retourne la liste des salles dont la capacité est supérieure à la capacité entrée en paramètre
+     * @return
+     */
+    public List<Salle> getSallesByCapacityGreatherThan(int capacity) {
+        return salleRepository.findByCapacityGreaterThanEqual(capacity);
     }
 
     /**

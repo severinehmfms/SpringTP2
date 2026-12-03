@@ -24,6 +24,13 @@ public class Reservation {
     //D'après ChatGPT ce constructeur vide sert à la création des tables par Hibernate
     public Reservation(){}
 
+    public Reservation(Date date, LocalTime horaireDebut, LocalTime horaireFin, Salle salle) {
+        this.date = date;
+        this.horaireDebut = horaireDebut;
+        this.horaireFin = horaireFin;
+        this.salle = salle;
+    }
+
     public long getId() {
         return id;
     }

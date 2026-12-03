@@ -6,6 +6,8 @@ import fr.fms.spring_salles.services.SalleService;
 import fr.fms.spring_salles.utils.Functions;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Scanner;
 
@@ -38,7 +40,8 @@ public class ConsoleAdmin {
                 "Supprimer une réservation ",
                 "Afficher les réservations par salle",
                 "Afficher les réservations par date",
-                "Afficher les salles disponibles par créneau et/ou par capacité"
+                "Afficher les salles disponibles par créneau et/ou par capacité",
+                "Afficher toutes les salles"
         };
 
         int choice_user = -1;
@@ -64,7 +67,16 @@ public class ConsoleAdmin {
                     System.out.println("Fonctionnalité non implémentée");
                     break;
                 case 6:
-                    System.out.println("Fonctionnalité non implémentée");
+                    //Afficher la liste des salles par critères
+                    showSallesByForm();
+                    System.out.println("Pour continuer, appuyez sur la touche ENTRÉE.");
+                    scanner.nextLine();
+                    break;
+                case 7:
+                    //Afficher la liste des salles
+                    showListSalles();
+                    System.out.println("Pour continuer, appuyez sur la touche ENTRÉE.");
+                    scanner.nextLine();
                     break;
                 case 0:
                     System.out.println("Au-revoir et à bientôt !");
@@ -73,6 +85,47 @@ public class ConsoleAdmin {
         }
         //On referme le scanner
         scanner.close();
+    }
+
+    /**
+     * Fonction qui affiche la liste des salles en fonction du créneau et/ou de la disponibilité sur une date et créneau donné
+     */
+    public void showSallesByForm(){
+        Date search_date = null;
+        int search_capacity = 0;
+        List<Salle> lstResults = new ArrayList<>();
+        //On demande à l'utilisateur s'il cherche pour un créneau précis? si oui , on lui demande date et créneaux
+        if (Functions.input_yes_no(scanner,"Recherchez vous une salle pour un créneau précis ? ")) {
+            System.out.println("Fonctionnalité non encore développée ");
+            //TODO On demande à l'utilisateur pour quelle date il cherche une salle
+            //search_date
+
+            //TODO On lui demande l'heure de début dans la plage horaire 8h-18h
+
+        }
+        //On demande à l'utilisateur s'il cherche une salle avec une capacité minimale
+        if (Functions.input_yes_no(scanner,"Recherchez vous une salle avec une capacité minimale ? ")) {
+            //On lui demande la capacité minimale de la salle (facultatif UNIQUEMENT si il a répondu non pour la date)
+            search_capacity = Functions.input_int(scanner, "Capacité minimum de la salle ?", 1);
+        }
+
+        //Si search_date ET search_capacity sont renseignés on recherche les deux conditions
+        if (search_date!=null && search_capacity!=0){
+
+        //Si search_date seul est renseigné
+        }else if (search_date != null){
+
+        //Si search_capacity seul est renseigné on va chercher la liste des salles par capacité
+        }else if (search_capacity != 0){
+            lstResults = salleService.getSallesByCapacityGreatherThan(search_capacity);
+        //Si rien n'est renseigné on affiche toutes les salles
+        }else{
+            lstResults = salleService.getAllSalles();
+        }
+
+        for (Salle s : lstResults) {
+            System.out.println("Id : " + s.getId() + " - Nom : " + s.getName() + " - Capacité : " + s.getCapacity() + "\n");
+        }
     }
 
     /**
