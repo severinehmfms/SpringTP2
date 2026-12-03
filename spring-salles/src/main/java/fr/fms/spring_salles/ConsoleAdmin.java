@@ -37,12 +37,8 @@ public class ConsoleAdmin {
     public void afficherMenu() throws Exception {
         String[] menu = {
                 "Gestion des salles (ajout, modifier, supprimer)",
-                "Effectuer une réservation",
-                "Supprimer une réservation ",
-                "Afficher les réservations par salle",
-                "Afficher les réservations par date",
-                "Afficher les salles disponibles par créneau et/ou par capacité",
-                "Afficher toutes les salles"
+                "Afficher les réservations (par salle ou par date)",
+                "Afficher les salles (tout ou par créneau et/ou par capacité)"
         };
 
         int choice_user = -1;
@@ -55,27 +51,12 @@ public class ConsoleAdmin {
                     gestionSalles();
                     break;
                 case 2:
-                    //Effectuer une réservation
-                    System.out.println("Fonctionnalité non implémentée");
+                    //Afficher les réservations (par salle, ou par date)
+                    showReservationsByForm();
                     break;
                 case 3:
-                    System.out.println("Fonctionnalité non implémentée");
-                    break;
-                case 4:
-                    System.out.println("Fonctionnalité non implémentée");
-                    break;
-                case 5:
-                    System.out.println("Fonctionnalité non implémentée");
-                    break;
-                case 6:
-                    //Afficher la liste des salles par critères
+                    //Afficher la liste des salles (tout, ou par critères)
                     showSallesByForm();
-                    System.out.println("Pour continuer, appuyez sur la touche ENTRÉE.");
-                    scanner.nextLine();
-                    break;
-                case 7:
-                    //Afficher la liste de toutes les salles
-                    showListSalles();
                     System.out.println("Pour continuer, appuyez sur la touche ENTRÉE.");
                     scanner.nextLine();
                     break;
@@ -87,6 +68,39 @@ public class ConsoleAdmin {
         //On referme le scanner
         scanner.close();
     }
+
+    /**
+     * Fonction pour effectuer une réservation (qui sera appelée de la page avec l'affichage des salles)
+     */
+    public void addReservation(long idSalle){
+        System.out.println("Effectuer une réservation");
+
+        //TODO Demander la date
+        //TODO Demander le créneau
+
+        //TODO Ajouter la réservation dans la base
+
+    }
+
+    /**
+     * Fonction pour effectuer une réservation (qui sera appelée de la page avec l'affichage des salles)
+     */
+    public void deleteReservation(long idReservation){
+        System.out.println("Supprimer une réservation");
+        //TODO On demande confirmation
+
+        //TODO Si confirmation on supprimer la réservation
+
+    }
+
+    /**
+     * Afficher les réservations (par salle, ou par date)
+     */
+    public void showReservationsByForm(){
+        System.out.println("Affichage de la liste des  réservations");
+
+    }
+
 
     /**
      * Fonction qui affiche la liste des salles en fonction du créneau et/ou de la disponibilité sur une date et créneau donné
@@ -101,11 +115,7 @@ public class ConsoleAdmin {
             //On demande à l'utilisateur pour quelle date il cherche une salle
             search_date = Functions.input_date_fr_exceptions(scanner, "Entrez la date au format jj/MM/aaaa", true);
             //TODO On lui demande l'heure de début dans la plage horaire 8h-18h
-            //TODO ajouter contrôle (faire fonction qui demande la saisie d'un créneau horaire, heure début et horaire fin et vérifie
-            //si l'heure de fin est bien après l'heure de début!)
-            //LocalTime heureDebut = Functions.input_heure(scanner,"Entrez l'heure de début au format HH:mm");
-            //LocalTime heureFin = Functions.input_heure(scanner,"Entrez l'heure de fin au format HH:mm");
-
+            //TODO Ajouter heure mini 8h et heure maxi 18h dans les conditions !
             ArrayList<LocalTime> tabHours = Functions.inputCreneau(scanner, "Entrez l'heure de début au format HH:mm", "Entrez l'heure de fin au format HH:mm");
             LocalTime heureDebut = tabHours.get(0);
             LocalTime heureFin = tabHours.get(1);
@@ -190,17 +200,6 @@ public class ConsoleAdmin {
         } else {
             System.out.println("La salle n'a pas été supprimée.");
         }
-
-        /*Salle salle = salleService.getSalleById(idSalle);
-        if (salle != null) {
-            if (Functions.input_yes_no(scanner, "Êtes-vous sûr de vouloir supprimer cette salle ? ")) {
-                salleService.deleteSalle(idSalle);
-            } else {
-                System.out.println("La salle n'a pas été supprimé.");
-            }
-        }else{
-            System.out.println("Cette salle n'existe pas!");
-        }*/
     }
 
     /**
