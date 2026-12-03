@@ -1,5 +1,6 @@
 package fr.fms.spring_salles;
 
+import fr.fms.spring_salles.entities.Reservation;
 import fr.fms.spring_salles.entities.Salle;
 import fr.fms.spring_salles.services.ReservationService;
 import fr.fms.spring_salles.services.SalleService;
@@ -96,8 +97,32 @@ public class ConsoleAdmin {
     /**
      * Afficher les réservations (par salle, ou par date)
      */
-    public void showReservationsByForm(){
-        System.out.println("Affichage de la liste des  réservations");
+    public void showReservationsByForm() throws Exception {
+        System.out.println("Affichage de la liste des réservations");
+        long idSalle;
+        List<Reservation> lstReservations = null;
+        int choice = Functions.input_int(scanner, "Affichage par salle tapez 1, Affichage par date tapez 2", 1, 2);
+        if (choice ==1){
+            //Choix de la salle par l'utilisateur
+            showListSalles();
+            List<Long> authorizedIds = salleService.getSallesIdList();
+            idSalle = Functions.input_long(scanner, "Entrez le numéro de la salle parmi ceux cités ci-dessus :", authorizedIds);
+            Salle salle = salleService.getSalleById(idSalle);
+            lstReservations = reservationService.getAllBySalle(salle);
+        }else{
+            //Choix de la date par l'utilisateur
+            Date dateChoice = Functions.input_date_fr_exceptions(scanner,"Entrez la date de la réservation au format jj/mm/aaaa",false);
+            lstReservations = reservationService.getAllByDate(dateChoice);
+        }
+
+        //Affichage des réservations TODO Afficher un joli tableau ça sera mieux
+        for (Reservation r : lstReservations) {
+            System.out.println("Id : " + r.getId() + " - Date : " + r.getDate() + " - Salle : " + r.getSalle().getName() + " - Horaire : de " + r.getHoraireDebut() + " à " + r.getHoraireFin() + "\n");
+        }
+
+        //TODO Affichage du menu "SUP <id>" pour supprimer une réservation. Entrée pour retourner au menu précédent.
+
+        //TODO Récupération de la saisie de l'utilisateur, si elle correspond à SUP <id> on envoie au formulaire de suppression , sinon rien (retour au menu précédent)
 
     }
 
@@ -141,6 +166,7 @@ public class ConsoleAdmin {
             lstResults = salleService.getAllSalles();
         }
 
+        //Affichage des salles TODO Afficher un joli tableau ça sera mieux
         for (Salle s : lstResults) {
             System.out.println("Id : " + s.getId() + " - Nom : " + s.getName() + " - Capacité : " + s.getCapacity() + "\n");
         }
@@ -174,13 +200,13 @@ public class ConsoleAdmin {
         System.out.println("Modification d'une salle");
         //Afficher la liste des salles
         showListSalles();
-        //On demande à l'utilisateur quel article il souhaite modifier (id)
+        //On demande à l'utilisateur quel salle il souhaite modifier (id)
         List<Long> authorizedIds = salleService.getSallesIdList();
         long idSalle = Functions.input_long(scanner, "Entrez le numéro de la salle parmi ceux cités ci-dessus :", authorizedIds);
         //Demander nouveau nom et nouvelle capacité
         String name = Functions.input_string(scanner, "Nom de la salle", false);
         int capacity = Functions.input_int(scanner,"Capacité de la salle : ", 1);
-        //Modifier l'article dans la base
+        //Modifier la salle dans la base
         salleService.updateSalle(idSalle,name,capacity);
     }
 

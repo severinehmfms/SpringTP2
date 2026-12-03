@@ -6,18 +6,19 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
+    Reservation findById(double id);
+
     //Pour trouver toutes les réservations par date
-    Optional<Reservation> findAllByDate(LocalDate date);
+    List<Reservation> findAllByDate(Date date);
 
     //Pour trouver toutes les réservations par salle
-    //List<Reservation> findAllBySalle(Salle salle);
-
-
+    List<Reservation> findAllBySalle(Salle salle);
 
     //Pour trouver toutes les réservations
     // Par salle id

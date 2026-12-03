@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalTime;
 import java.util.Date;
+import java.util.List;
 
 @Service
 public class ReservationService {
@@ -20,6 +21,26 @@ public class ReservationService {
     public ReservationService(ReservationRepository reservationRepository) {
         this.reservationRepository = reservationRepository;
     }
+
+
+    /**
+     * Fonction qui retourne la liste des réservations d'une salle donnée
+     * @param salle
+     * @return List<Reservation>
+     */
+    public List<Reservation> getAllBySalle(Salle salle) {
+        return reservationRepository.findAllBySalle(salle);
+    }
+
+    /**
+     * Fonction qui retourne la liste des réservations pour une date donnée
+     * @param date
+     * @return List<Reservation>
+     */
+    public List<Reservation> getAllByDate(Date date) {
+        return reservationRepository.findAllByDate(date);
+    }
+
 
     /**
      * Fonction pour savoir si une salle est libre ou non pour un créneau donné
