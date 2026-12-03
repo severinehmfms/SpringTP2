@@ -3,6 +3,8 @@ package fr.fms.spring_salles.utils;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -254,6 +256,31 @@ public class Functions {
         }
 
         return date;
+    }
+
+    /**
+     * Fonction qui permet de demander à l'utilisateur de saisir une heure "Saisissez une heure (HH:mm) : "
+     */
+    public static LocalTime input_heure(Scanner scanner, String prompt){
+        LocalTime heure = null;
+        boolean isValid = false;
+        while (!isValid) {
+            try {
+                System.out.println(prompt);
+
+                String input_user = scanner.nextLine().trim();
+                heure = LocalTime.parse(input_user);
+
+                isValid = true;
+
+            } catch (DateTimeParseException e) {
+                e.printStackTrace();
+                System.out.println(
+                        "ERREUR - La saisie doit être une heure valide au format HH:mm"
+                );
+            }
+        }
+        return heure;
     }
 
     /**

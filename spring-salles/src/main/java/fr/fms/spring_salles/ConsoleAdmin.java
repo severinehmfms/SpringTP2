@@ -6,6 +6,7 @@ import fr.fms.spring_salles.services.SalleService;
 import fr.fms.spring_salles.utils.Functions;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -33,7 +34,7 @@ public class ConsoleAdmin {
     /**
      * Affiche le menu de la Console d'Administration
      */
-    public void afficherMenu() {
+    public void afficherMenu() throws Exception {
         String[] menu = {
                 "Gestion des salles (ajout, modifier, supprimer)",
                 "Effectuer une réservation",
@@ -73,7 +74,7 @@ public class ConsoleAdmin {
                     scanner.nextLine();
                     break;
                 case 7:
-                    //Afficher la liste des salles
+                    //Afficher la liste de toutes les salles
                     showListSalles();
                     System.out.println("Pour continuer, appuyez sur la touche ENTRÉE.");
                     scanner.nextLine();
@@ -90,18 +91,20 @@ public class ConsoleAdmin {
     /**
      * Fonction qui affiche la liste des salles en fonction du créneau et/ou de la disponibilité sur une date et créneau donné
      */
-    public void showSallesByForm(){
+    public void showSallesByForm() throws Exception {
         Date search_date = null;
         int search_capacity = 0;
         List<Salle> lstResults = new ArrayList<>();
         //On demande à l'utilisateur s'il cherche pour un créneau précis? si oui , on lui demande date et créneaux
         if (Functions.input_yes_no(scanner,"Recherchez vous une salle pour un créneau précis ? ")) {
             System.out.println("Fonctionnalité non encore développée ");
-            //TODO On demande à l'utilisateur pour quelle date il cherche une salle
-            //search_date
-
+            //On demande à l'utilisateur pour quelle date il cherche une salle
+            search_date = Functions.input_date_fr_exceptions(scanner, "Entrez la date au format jj/MM/aaaa");
             //TODO On lui demande l'heure de début dans la plage horaire 8h-18h
-
+            //TODO ajouter contrôle (faire fonction qui demande la saisie d'un créneau horaire, heure début et horaire fin et vérifie
+            //si l'heure de fin est bien après l'heure de début!)
+            LocalTime heureDebut = Functions.input_heure(scanner,"Entrez l'heure de début au format HH:mm");
+            LocalTime heureFin = Functions.input_heure(scanner,"Entrez l'heure de fin au format HH:mm");
         }
         //On demande à l'utilisateur s'il cherche une salle avec une capacité minimale
         if (Functions.input_yes_no(scanner,"Recherchez vous une salle avec une capacité minimale ? ")) {

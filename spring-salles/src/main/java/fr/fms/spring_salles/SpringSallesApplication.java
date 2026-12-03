@@ -47,7 +47,7 @@ public class SpringSallesApplication implements CommandLineRunner {
 	}
 
 	@Override
-	public void run(String... args){
+	public void run(String... args) throws Exception {
 		//Initialisation des données sur les salles
 		initialisationData();
 		//TODO Appel de la console d'administration
