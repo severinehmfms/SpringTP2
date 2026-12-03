@@ -5,17 +5,14 @@ import fr.fms.spring_salles.entities.Salle;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
-import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
     Reservation findById(double id);
 
     //Pour trouver toutes les réservations par date
-    List<Reservation> findAllByDate(Date date);
+    List<Reservation> findAllByDate(LocalDate date);
 
     //Pour trouver toutes les réservations par salle
     List<Reservation> findAllBySalle(Salle salle);

@@ -223,7 +223,7 @@ public class Functions {
         return date;
     }
 
-    //Fonction input_date modifiée pour l'exercice 2.2 Java avancée
+    //Fonction input_date modifiée pour l'exercice 2.2 Java avancée (qui renvoie un Java.Util.Date)
     public static Date input_date_fr_exceptions(Scanner scanner, String prompt, boolean future) throws Exception{
 
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
@@ -273,6 +273,59 @@ public class Functions {
         }
         return date;
     }
+
+    /**
+     * Fonction de saisie d'une date mais cette fois en sortie un LocalDate
+     * @param scanner
+     * @param prompt
+     * @param future
+     * @return
+     */
+    public static LocalDate input_local_date(Scanner scanner, String prompt, boolean future) {
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/uuuu")
+                .withResolverStyle(ResolverStyle.STRICT);
+
+        LocalDate date = null;
+        boolean isValid = false;
+
+        // On récupère la date du jour
+        LocalDate aujourdHui = LocalDate.now();
+
+        while (!isValid) {
+
+            try {
+                System.out.println(prompt);
+                String dateSaisie = scanner.nextLine().trim();
+
+                // Vérification du format
+                if (!dateSaisie.matches("\\d{2}/\\d{2}/\\d{4}")) {
+                    throw new DateTimeParseException(
+                            "Format attendu : dd/MM/yyyy", dateSaisie, 0
+                    );
+                }
+
+                // Conversion en LocalDate
+                date = LocalDate.parse(dateSaisie, formatter);
+
+                // Vérification de la date si future = true
+                if (future && date.isBefore(aujourdHui)) {
+                    throw new DateTimeParseException(
+                            "La date ne peut pas être déjà passée",
+                            dateSaisie, 0
+                    );
+                }
+
+                isValid = true;
+
+            } catch (DateTimeParseException e) {
+                System.out.println("ERREUR : " + e.getMessage());
+            }
+        }
+
+        return date;
+    }
+
 
     /**
      * Fonction qui retourne un créneau horaire

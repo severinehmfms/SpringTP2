@@ -2,12 +2,17 @@ package fr.fms.spring_salles;
 
 import fr.fms.spring_salles.dao.ReservationRepository;
 import fr.fms.spring_salles.dao.SalleRepository;
+import fr.fms.spring_salles.entities.Reservation;
 import fr.fms.spring_salles.entities.Salle;
 import fr.fms.spring_salles.services.ReservationService;
 import fr.fms.spring_salles.services.SalleService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Date;
 
 @SpringBootApplication
 public class SpringSallesApplication implements CommandLineRunner {
@@ -31,7 +36,6 @@ public class SpringSallesApplication implements CommandLineRunner {
         this.consoleAdmin = consoleAdmin;
     }
 
-
     public static void main(String[] args) {
 		SpringApplication.run(SpringSallesApplication.class, args);
 	}
@@ -44,6 +48,12 @@ public class SpringSallesApplication implements CommandLineRunner {
 		Salle salle1 = salleRepository.save(new Salle("Soleil",15));
 		Salle salle2 = salleRepository.save(new Salle("Nuage",10));
 		Salle salle3 = salleRepository.save(new Salle("Foudre",8));
+
+		LocalDate dateReservation = LocalDate.now();
+		LocalTime heureDebut = LocalTime.of(9, 30); // 09h30
+		LocalTime heureFin = LocalTime.of(11, 0);   // 11h00
+		Reservation reservation = reservationRepository.save(new Reservation(dateReservation, heureDebut , heureFin, salle1));
+		Reservation reservation2 = reservationRepository.save(new Reservation(dateReservation, heureDebut , heureFin, salle2));
 	}
 
 	@Override

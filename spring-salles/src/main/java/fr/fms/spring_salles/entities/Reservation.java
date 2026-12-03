@@ -2,6 +2,7 @@ package fr.fms.spring_salles.entities;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Date;
 
@@ -13,7 +14,7 @@ public class Reservation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    private Date date;
+    private LocalDate date;
     private LocalTime horaireDebut;
     private LocalTime horaireFin;
 
@@ -24,7 +25,7 @@ public class Reservation {
     //D'après ChatGPT ce constructeur vide sert à la création des tables par Hibernate
     public Reservation(){}
 
-    public Reservation(Date date, LocalTime horaireDebut, LocalTime horaireFin, Salle salle) {
+    public Reservation(LocalDate date, LocalTime horaireDebut, LocalTime horaireFin, Salle salle) {
         this.date = date;
         this.horaireDebut = horaireDebut;
         this.horaireFin = horaireFin;
@@ -43,11 +44,11 @@ public class Reservation {
         this.salle = salle;
     }
 
-    public Date getDate() {
+    public LocalDate getDate() {
         return date;
     }
 
-    public void setDate(Date date) {
+    public void setDate(LocalDate date) {
         this.date = date;
     }
 

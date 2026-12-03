@@ -5,6 +5,7 @@ import fr.fms.spring_salles.entities.Reservation;
 import fr.fms.spring_salles.entities.Salle;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Date;
 import java.util.List;
@@ -37,7 +38,7 @@ public class ReservationService {
      * @param date
      * @return List<Reservation>
      */
-    public List<Reservation> getAllByDate(Date date) {
+    public List<Reservation> getAllByDate(LocalDate date) {
         return reservationRepository.findAllByDate(date);
     }
 
@@ -63,7 +64,7 @@ public class ReservationService {
      * @param salle : Salle réservée
      * @return
      */
-    public Reservation addReservation(Date date, LocalTime horaireDebut, LocalTime horaireFin, Salle salle) {
+    public Reservation addReservation(LocalDate date, LocalTime horaireDebut, LocalTime horaireFin, Salle salle) {
         Reservation reservation = new Reservation(date, horaireDebut, horaireFin, salle);
         reservationRepository.save(reservation);
         return reservation;

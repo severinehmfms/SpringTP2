@@ -7,6 +7,7 @@ import fr.fms.spring_salles.services.SalleService;
 import fr.fms.spring_salles.utils.Functions;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -111,7 +112,7 @@ public class ConsoleAdmin {
             lstReservations = reservationService.getAllBySalle(salle);
         }else{
             //Choix de la date par l'utilisateur
-            Date dateChoice = Functions.input_date_fr_exceptions(scanner,"Entrez la date de la réservation au format jj/mm/aaaa",false);
+            LocalDate dateChoice = Functions.input_local_date(scanner,"Entrez la date de la réservation au format jj/mm/aaaa",false);
             lstReservations = reservationService.getAllByDate(dateChoice);
         }
 
