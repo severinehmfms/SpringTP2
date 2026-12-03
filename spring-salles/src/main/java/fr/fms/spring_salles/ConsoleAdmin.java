@@ -103,9 +103,14 @@ public class ConsoleAdmin {
             //TODO On lui demande l'heure de début dans la plage horaire 8h-18h
             //TODO ajouter contrôle (faire fonction qui demande la saisie d'un créneau horaire, heure début et horaire fin et vérifie
             //si l'heure de fin est bien après l'heure de début!)
-            LocalTime heureDebut = Functions.input_heure(scanner,"Entrez l'heure de début au format HH:mm");
-            LocalTime heureFin = Functions.input_heure(scanner,"Entrez l'heure de fin au format HH:mm");
+            //LocalTime heureDebut = Functions.input_heure(scanner,"Entrez l'heure de début au format HH:mm");
+            //LocalTime heureFin = Functions.input_heure(scanner,"Entrez l'heure de fin au format HH:mm");
+
+            ArrayList<LocalTime> tabHours = Functions.inputCreneau(scanner, "Entrez l'heure de début au format HH:mm", "Entrez l'heure de fin au format HH:mm");
+            LocalTime heureDebut = tabHours.get(0);
+            LocalTime heureFin = tabHours.get(1);
         }
+
         //On demande à l'utilisateur s'il cherche une salle avec une capacité minimale
         if (Functions.input_yes_no(scanner,"Recherchez vous une salle avec une capacité minimale ? ")) {
             //On lui demande la capacité minimale de la salle (facultatif UNIQUEMENT si il a répondu non pour la date)

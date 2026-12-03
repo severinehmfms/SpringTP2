@@ -1,5 +1,7 @@
 package fr.fms.spring_salles.utils;
 
+import fr.fms.spring_salles.exceptions.HourBeginAndEndException;
+
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -275,18 +277,39 @@ public class Functions {
     /**
      * Fonction qui retourne un créneau horaire
      * @param scanner
-     * @param prompt
+     * @param promptBegin
+     * @param promptEnd
      * @return  ArrayList<LocalTime> tableau contenant en 1ere position l'horaire de début et en 2ème position l'horaire de fin
      */
-    public static ArrayList<LocalTime> inputCreneau(Scanner scanner, String prompt){
-        System.out.println("TODO A implémenter");
+    public static ArrayList<LocalTime> inputCreneau(Scanner scanner, String promptBegin, String promptEnd) throws HourBeginAndEndException {
+        ArrayList<LocalTime> creneau = new ArrayList<>();
+        LocalTime hourBegin = null;
+        LocalTime hourEnd = null;
+        boolean isValid = false;
+        while (!isValid) {
+            try {
+                //On récupère l'heure de début
+                hourBegin = input_heure(scanner, promptBegin);
+                //On récupère l'heure de fin
+                hourEnd = input_heure(scanner, promptEnd);
 
-        /*
-        if (heure.isAfter(LocalTime.of(12, 0))) {
-    System.out.println("Après midi");
-}
-        * */
-        return null;
+                //On contrôle si l'heure de début est après l'heure de fin on retourne une exception
+                if (hourBegin.isAfter(hourEnd)) {
+                    throw new HourBeginAndEndException("L'heure de fin doit obligatoirement être après l'heure de début");
+                }
+
+                creneau.add(hourBegin);
+                creneau.add(hourEnd);
+                isValid = true;
+
+            } catch (HourBeginAndEndException e) {
+                e.printStackTrace();
+                System.out.println(
+                        "L'heure de fin doit obligatoirement être après l'heure de début"
+                );
+            }
+        }
+        return creneau;
     }
 
     /**
