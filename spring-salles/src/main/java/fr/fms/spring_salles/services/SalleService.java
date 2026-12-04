@@ -49,8 +49,8 @@ public class SalleService {
      * Fonction qui va retourner la liste des id des salles (pour les contrôles)
      * @return List<Long>
      */
-    public List<Long> getSallesIdList(){
-        List<Salle> listSalles = getAllSalles();
+    public List<Long> getSallesIdList(List<Salle> listSalles){
+        //List<Salle> listSalles = getAllSalles();
         List<Long> authorized_ids = new ArrayList<>();
         //On récupère la liste des id autorisés pour la salle
         for (Salle s : listSalles) {

@@ -15,13 +15,15 @@ import java.util.List;
 public class ReservationService {
 
     private final ReservationRepository reservationRepository;
+    private final SalleService salleService;
 
     /**
      * Constructeur du service avec injection des dépendances
      * @param reservationRepository
      */
-    public ReservationService(ReservationRepository reservationRepository) {
+    public ReservationService(ReservationRepository reservationRepository, SalleService salleService) {
         this.reservationRepository = reservationRepository;
+        this.salleService = salleService;
     }
 
 
@@ -62,10 +64,11 @@ public class ReservationService {
      * @param date : Date de la réservation
      * @param horaireDebut : Heure de début de la réunion
      * @param horaireFin : Heure de fin de la réunion
-     * @param salle : Salle réservée
+     * @param idSalle : id de la salle réservée
      * @return
      */
-    public Reservation addReservation(LocalDate date, LocalTime horaireDebut, LocalTime horaireFin, Salle salle) {
+    public Reservation addReservation(LocalDate date, LocalTime horaireDebut, LocalTime horaireFin, long idSalle) {
+        Salle salle = salleService.getSalleById(idSalle);
         Reservation reservation = new Reservation(date, horaireDebut, horaireFin, salle);
         reservationRepository.save(reservation);
         return reservation;

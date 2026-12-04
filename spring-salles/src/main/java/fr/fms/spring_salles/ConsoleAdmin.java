@@ -2,6 +2,7 @@ package fr.fms.spring_salles;
 
 import fr.fms.spring_salles.entities.Reservation;
 import fr.fms.spring_salles.entities.Salle;
+import fr.fms.spring_salles.exceptions.HourBeginAndEndException;
 import fr.fms.spring_salles.services.ReservationService;
 import fr.fms.spring_salles.services.SalleService;
 import fr.fms.spring_salles.utils.Functions;
@@ -10,7 +11,6 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Scanner;
 
@@ -25,8 +25,8 @@ public class ConsoleAdmin {
 
     /**
      * Constructeur avec les injections de dépendances
-     * @param salleService
-     * @param reservationService
+     * @param salleService : Service
+     * @param reservationService : Service
      */
     public ConsoleAdmin(SalleService salleService, ReservationService reservationService) {
         this.salleService = salleService;
@@ -74,14 +74,18 @@ public class ConsoleAdmin {
     /**
      * Fonction pour effectuer une réservation (qui sera appelée de la page avec l'affichage des salles)
      */
-    public void addReservation(long idSalle){
+    public void addReservation(long idSalle) throws HourBeginAndEndException {
         System.out.println("Effectuer une réservation");
+        LocalDate date = Functions.input_local_date(scanner, "Entrez la date au format jj/MM/aaaa", true);
+        //On lui demande l'heure de début dans la plage horaire 8h-18h
+        ArrayList<LocalTime> tabHours = Functions.inputCreneau(scanner,
+                "Entrez l'heure de début au format HH:mm, entre 8h et 18h",
+                "Entrez l'heure de fin au format HH:mm, entre 8h et 18h");
+        LocalTime heureDebut = tabHours.get(0);
+        LocalTime heureFin = tabHours.get(1);
 
-        //TODO Demander la date
-        //TODO Demander le créneau
-
-        //TODO Ajouter la réservation dans la base
-
+        //On ajoute la réservation dans la base
+        reservationService.addReservation(date, heureDebut, heureFin, idSalle);
     }
 
     /**
@@ -106,8 +110,9 @@ public class ConsoleAdmin {
         int choice = Functions.input_int(scanner, "Affichage par salle tapez 1, Affichage par date tapez 2", 1, 2);
         if (choice ==1){
             //Choix de la salle par l'utilisateur
-            showListSalles();
-            List<Long> authorizedIds = salleService.getSallesIdList();
+            List<Salle> listSalles = salleService.getAllSalles();
+            showListSalles(listSalles);
+            List<Long> authorizedIds = salleService.getSallesIdList(listSalles);
             idSalle = Functions.input_long(scanner, "Entrez le numéro de la salle parmi ceux cités ci-dessus :", authorizedIds);
             Salle salle = salleService.getSalleById(idSalle);
             lstReservations = reservationService.getAllBySalle(salle);
@@ -126,6 +131,10 @@ public class ConsoleAdmin {
         waitActionDelForUser(lstReservations);
     }
 
+    /**
+     * Méthode qui permet dans la liste des réservations de demander à l'utilisateur d'effectuer une action, de récupérer l'action et de l'effectuer
+     * @param lstReservations
+     */
     public void waitActionDelForUser(List<Reservation> lstReservations){
         boolean is_valid_input = false;
 
@@ -170,7 +179,6 @@ public class ConsoleAdmin {
         List<Salle> lstResults = new ArrayList<>();
         //On demande à l'utilisateur s'il cherche pour un créneau précis? si oui , on lui demande date et créneaux
         if (Functions.input_yes_no(scanner,"Recherchez vous une salle pour un créneau précis ? ")) {
-            System.out.println("Fonctionnalité non encore développée ");
             //On demande à l'utilisateur pour quelle date il cherche une salle
             search_date = Functions.input_local_date(scanner, "Entrez la date au format jj/MM/aaaa", true);
             //On lui demande l'heure de début dans la plage horaire 8h-18h
@@ -206,16 +214,54 @@ public class ConsoleAdmin {
             System.out.println("Id : " + s.getId() + " - Nom : " + s.getName() + " - Capacité : " + s.getCapacity() + "\n");
         }
 
-        //TODO Ajouter un menu pour proposer à l'utilisateur de faire une reservation sur une salle exemple en tapant RESERVATION <idSalle>
-        //Récupérer la saisie de l'utilisateur si il a écrit ça, on renvoie sur méthode d'ajout de réservation avec en paramètre l'id rentré
-        //Si il a pas écrit ça on sort.
+        //Sous menu et attente action de l'utilisateur
+        waitActionReserveForUser(lstResults);
+    }
+
+    /**
+     * Méthode qui permet dans la liste des salles de demander à l'utilisateur d'effectuer une action, de récupérer l'action et de l'effectuer
+     * @param lstResults
+     */
+    public void waitActionReserveForUser(List<Salle> lstResults){
+        boolean is_valid_input = false;
+
+        while (!is_valid_input) {
+            String prompt = "MENU : Touche entrée pour revenir au menu précédent - RES <idSalle> pour réserver la salle";
+            String actionUser = Functions.input_string(scanner, prompt, true);
+            //On récupère la liste des ids autorisés à la saisie
+            List<Long> authorized_ids = salleService.getSallesIdList(lstResults);
+            if (actionUser.toUpperCase().startsWith("RES ")) {
+                //On récupère la valeur de l'id de la salle à réserver
+                String idToResStr = actionUser.substring(4).trim();
+                try {
+                    long idToRes = Long.parseLong(idToResStr);
+
+                    if (!authorized_ids.contains(idToRes)) {
+                        System.out.println("ERREUR - Cet ID n'existe pas dans la liste des réservations ci-dessus. Veuillez renouveler votre demande depuis le début.");
+                    } else {
+                        is_valid_input = true;
+
+                        //On va effectuer la réservation pour cette salle
+                        addReservation(idToRes);
+                    }
+
+                } catch (NumberFormatException e) {
+                    System.out.println("ERREUR - Saisie invalide.");
+                } catch (HourBeginAndEndException e) {
+                    throw new RuntimeException(e);
+                }
+                //Si la saisie est n'importe quoi d'autre on retourne au menu précédent
+            }else{
+                is_valid_input = true;
+            }
+        }
     }
 
     /**
      * Fonction qui affiche la liste des salles
      */
-    public void showListSalles(){
-        for (Salle s : salleService.getAllSalles()) {
+    public void showListSalles(List<Salle> listSalles){
+        for (Salle s : listSalles) {
             System.out.println("Id : " + s.getId() + " - Nom : " + s.getName() + " - Capacité : " + s.getCapacity() + "\n");
         }
     }
@@ -238,9 +284,10 @@ public class ConsoleAdmin {
     public void updateSalle(){
         System.out.println("Modification d'une salle");
         //Afficher la liste des salles
-        showListSalles();
+        List<Salle> lstSalles = salleService.getAllSalles();
+        showListSalles(lstSalles);
         //On demande à l'utilisateur quel salle il souhaite modifier (id)
-        List<Long> authorizedIds = salleService.getSallesIdList();
+        List<Long> authorizedIds = salleService.getSallesIdList(lstSalles);
         long idSalle = Functions.input_long(scanner, "Entrez le numéro de la salle parmi ceux cités ci-dessus :", authorizedIds);
         //Demander nouveau nom et nouvelle capacité
         String name = Functions.input_string(scanner, "Nom de la salle", false);
@@ -255,9 +302,10 @@ public class ConsoleAdmin {
     public void deleteSalle(){
         System.out.println("Suppression d'une salle");
         //Afficher la liste des salles
-        showListSalles();
+        List<Salle> lstSalles = salleService.getAllSalles();
+        showListSalles(lstSalles);
         //On demande à l'utilisateur quel article il souhaite supprimer (id)
-        List<Long> authorizedIds = salleService.getSallesIdList();
+        List<Long> authorizedIds = salleService.getSallesIdList(lstSalles);
         long idSalle = Functions.input_long(scanner, "Entrez le numéro de la salle à supprimer parmi ceux cités ci-dessus :", authorizedIds);
 
         if (Functions.input_yes_no(scanner, "Êtes-vous sûr de vouloir supprimer cette salle ? ")) {
