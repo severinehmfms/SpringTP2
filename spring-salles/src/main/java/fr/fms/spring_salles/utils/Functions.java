@@ -442,8 +442,15 @@ public class Functions {
      * @param authorizedCommands : tableau des commandes autorisées
      * @return
      */
+    /**
+     * Fonction qui permet de demander une saisie parmi des commandes autorisées
+     * ATTENTION Gère un cas particulier donc finalement pas très propre faut revoir pour éviter des cas particuliers dans une fonction générique!
+     * @param scanner
+     * @param prompt
+     * @param authorizedCommands : tableau des commandes autorisées
+     * @return
+     */
     public static String input_string(Scanner scanner, String prompt, String[] authorizedCommands) {
-
         boolean is_input_ok = false;
         String input_user = "";
 

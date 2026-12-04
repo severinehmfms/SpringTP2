@@ -89,10 +89,11 @@ public class ConsoleAdmin {
      */
     public void deleteReservation(long idReservation){
         System.out.println("Supprimer une réservation");
-        //TODO On demande confirmation
-
-        //TODO Si confirmation on supprimer la réservation
-
+        //On demande confirmation
+        if (Functions.input_yes_no(scanner, "Êtes-vous sur de vouloir supprimer la réservation n°"+idReservation+"?")){
+            //Si confirmation on supprimer la réservation
+            reservationService.deleteReservation(idReservation);
+        }
     }
 
     /**
@@ -121,12 +122,44 @@ public class ConsoleAdmin {
             System.out.println("Id : " + r.getId() + " - Date : " + r.getDate() + " - Salle : " + r.getSalle().getName() + " - Horaire : de " + r.getHoraireDebut() + " à " + r.getHoraireFin() + "\n");
         }
 
-        //TODO Affichage du menu "SUP <id>" pour supprimer une réservation. Entrée pour retourner au menu précédent.
-
-        //TODO Récupération de la saisie de l'utilisateur, si elle correspond à SUP <id> on envoie au formulaire de suppression , sinon rien (retour au menu précédent)
-
+        //Sous menu et attente action de l'utilisateur
+        waitActionUser(lstReservations);
     }
 
+    public void waitActionUser(List<Reservation> lstReservations){
+        boolean is_valid_input = false;
+
+        while (!is_valid_input) {
+            String prompt = "MENU : Touche entrée pour revenir au menu précédent - DEL <idReservation> pour supprimer la réservation";
+            String actionUser = Functions.input_string(scanner, prompt, true);
+            //On récupère la liste des ids autorisés à la saisie
+            List<Long> authorized_ids = reservationService.getReservationIdList(lstReservations);
+            if (actionUser.toUpperCase().startsWith("DEL ")) {
+                //On récupère la valeur de l'id de la réservation à supprimer
+                String idToSupStr = actionUser.substring(4).trim();
+                try {
+                    long idToSup = Long.parseLong(idToSupStr);
+
+                    if (!authorized_ids.contains(idToSup)) {
+                        System.out.println("ERREUR - Cet ID n'existe pas dans la liste des réservations ci-dessus. Veuillez renouveler votre demande depuis le début.");
+                    } else {
+                        is_valid_input = true;
+
+                        //On supprime la réservation
+                        deleteReservation(idToSup);
+                        //TODO Avec spring comment s'assurer que c'est bien fait?
+                        System.out.println("La suppression de la réservation a été effectuée.");
+                    }
+
+                } catch (NumberFormatException e) {
+                    System.out.println("ERREUR - Saisie invalide.");
+                }
+            //Si la saisie est n'importe quoi d'autre on retourne au menu précédent
+            }else{
+                is_valid_input = true;
+            }
+        }
+    }
 
     /**
      * Fonction qui affiche la liste des salles en fonction du créneau et/ou de la disponibilité sur une date et créneau donné

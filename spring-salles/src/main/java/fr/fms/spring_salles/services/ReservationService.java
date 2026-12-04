@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -71,12 +72,20 @@ public class ReservationService {
     }
 
     /**
-     * Fonction pour la suppression d'une salle
-     * @param id de la salle à supprimer
+     * Fonction pour la suppression d'une réservation
+     * @param id de la réservation à supprimer
      */
     public void deleteReservation(Long id) {
         reservationRepository.deleteById(id);
     }
 
+    public List<Long> getReservationIdList(List<Reservation> lstReservations){
+         List<Long> authorized_ids = new ArrayList<>();
+        //On récupère la liste des id autorisés pour la catégorie
+        for (Reservation item : lstReservations) {
+            authorized_ids.add(item.getId());
+        }
+        return authorized_ids;
+    }
 
 }
