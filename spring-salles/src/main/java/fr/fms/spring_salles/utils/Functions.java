@@ -335,6 +335,11 @@ public class Functions {
      * @return  ArrayList<LocalTime> tableau contenant en 1ere position l'horaire de début et en 2ème position l'horaire de fin
      */
     public static ArrayList<LocalTime> inputCreneau(Scanner scanner, String promptBegin, String promptEnd) throws HourBeginAndEndException {
+        //Plage horaire autorisée (possible mettre dans les paramètres si besoin)
+        LocalTime minHour = LocalTime.of(8, 0);
+        LocalTime maxHour = LocalTime.of(18, 0);
+        //
+
         ArrayList<LocalTime> creneau = new ArrayList<>();
         LocalTime hourBegin = null;
         LocalTime hourEnd = null;
@@ -345,6 +350,11 @@ public class Functions {
                 hourBegin = input_heure(scanner, promptBegin);
                 //On récupère l'heure de fin
                 hourEnd = input_heure(scanner, promptEnd);
+
+                // On vérifie que les heures sont comprises entre 8h et 18h
+                if (hourBegin.isBefore(minHour) || hourEnd.isAfter(maxHour)) {
+                    throw new HourBeginAndEndException("Le créneau doit être compris entre 8h et 18h");
+                }
 
                 //On contrôle si l'heure de début est après l'heure de fin on retourne une exception
                 if (hourBegin.isAfter(hourEnd)) {
@@ -357,9 +367,6 @@ public class Functions {
 
             } catch (HourBeginAndEndException e) {
                 e.printStackTrace();
-                System.out.println(
-                        "L'heure de fin doit obligatoirement être après l'heure de début"
-                );
             }
         }
         return creneau;
@@ -367,6 +374,10 @@ public class Functions {
 
     /**
      * Fonction qui permet de demander à l'utilisateur de saisir une heure "Saisissez une heure (HH:mm) : "
+     *
+     *
+     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("H:mm");
+     LocalTime heure = LocalTime.parse(saisie, formatter);
      */
     public static LocalTime input_heure(Scanner scanner, String prompt){
         LocalTime heure = null;
@@ -376,7 +387,9 @@ public class Functions {
                 System.out.println(prompt);
 
                 String input_user = scanner.nextLine().trim();
-                heure = LocalTime.parse(input_user);
+                //heure = LocalTime.parse(input_user);
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("H:mm");  //Pour autoriser 8:30 par exemple (et ne pas devoir mettre 08:30)
+                heure = LocalTime.parse(input_user, formatter);
 
                 isValid = true;
 

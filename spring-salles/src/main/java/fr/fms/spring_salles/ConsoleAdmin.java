@@ -123,10 +123,10 @@ public class ConsoleAdmin {
         }
 
         //Sous menu et attente action de l'utilisateur
-        waitActionUser(lstReservations);
+        waitActionDelForUser(lstReservations);
     }
 
-    public void waitActionUser(List<Reservation> lstReservations){
+    public void waitActionDelForUser(List<Reservation> lstReservations){
         boolean is_valid_input = false;
 
         while (!is_valid_input) {
@@ -173,9 +173,10 @@ public class ConsoleAdmin {
             System.out.println("Fonctionnalité non encore développée ");
             //On demande à l'utilisateur pour quelle date il cherche une salle
             search_date = Functions.input_local_date(scanner, "Entrez la date au format jj/MM/aaaa", true);
-            //TODO On lui demande l'heure de début dans la plage horaire 8h-18h
-            //TODO Ajouter heure mini 8h et heure maxi 18h dans les conditions !
-            ArrayList<LocalTime> tabHours = Functions.inputCreneau(scanner, "Entrez l'heure de début au format HH:mm", "Entrez l'heure de fin au format HH:mm");
+            //On lui demande l'heure de début dans la plage horaire 8h-18h
+            ArrayList<LocalTime> tabHours = Functions.inputCreneau(scanner,
+                    "Entrez l'heure de début au format HH:mm, entre 8h et 18h",
+                    "Entrez l'heure de fin au format HH:mm, entre 8h et 18h");
             LocalTime heureDebut = tabHours.get(0);
             LocalTime heureFin = tabHours.get(1);
         }
