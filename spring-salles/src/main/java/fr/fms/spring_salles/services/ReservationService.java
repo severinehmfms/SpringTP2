@@ -51,12 +51,41 @@ public class ReservationService {
      * @return
      */
     public boolean isSalleFree(long idSalle, LocalDate date, LocalTime horaireDebut, LocalTime horaireFin){
-        //TODO On doit vérifier si aucune réservation n'a lieu dans cet intervalle d'horaires, ce jour là
+        // On recherche s'il existe déjà une réservation qui chevauche le créneau demandé
+        boolean reservationExists =
+                reservationRepository.existsBySalleIdAndDateAndHoraireDebutLessThanAndHoraireFinGreaterThan(
+                        idSalle,
+                        date,
+                        horaireFin,
+                        horaireDebut
+                );
 
+        // Si aucune réservation ne correspond, la salle est disponible
+        return !reservationExists;
+    }
 
+    /**
+     * Autre fonction pour savoir si une salle est libre ou non pour un créneau donné
+     * @param idSalle
+     * @param date
+     * @param horaireDebut
+     * @param horaireFin
+     * @return
+     */
+     public boolean getNbReservations(long idSalle, LocalDate date, LocalTime horaireDebut, LocalTime horaireFin){
+        //System.out.println("Vérification disponibilité :");
+        //System.out.println("Salle : " + idSalle);
+        //System.out.println("Date : " + date);
+        //System.out.println("Début demandé : " + horaireDebut);
+        //System.out.println("Fin demandée : " + horaireFin);
 
+        long nbReservations = reservationRepository.countReservationsChevauchantes(
+                idSalle, date, horaireFin, horaireDebut
+        );
 
-        return true;
+        //System.out.println("Nombre de réservations trouvées : " + nbReservations);
+
+        return nbReservations == 0;
     }
 
     /**

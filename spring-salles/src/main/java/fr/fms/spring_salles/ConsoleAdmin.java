@@ -84,12 +84,12 @@ public class ConsoleAdmin {
         LocalTime heureDebut = tabHours.get(0);
         LocalTime heureFin = tabHours.get(1);
 
-        //TODO Il faut d'abord vérifier que la salle est libre pour ce créneau... TODO fonction à écrire dans le service !!!!
+        //On vérifie si la salle est libre pour ce créneau
         if (reservationService.isSalleFree(idSalle, date, heureDebut, heureFin)){
             //On ajoute la réservation dans la base
             reservationService.addReservation(date, heureDebut, heureFin, idSalle);
         }else{
-            System.out.println("Cette salle n'est pas disponible pendant ce créneau");
+            System.out.println("Cette salle n'est pas disponible pendant ce créneau, merci d'effectuer une autre demande!");
         }
     }
 
