@@ -4,6 +4,8 @@ import fr.fms.spring_salles.dao.SalleRepository;
 import fr.fms.spring_salles.entities.Salle;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -57,6 +59,28 @@ public class SalleService {
             authorized_ids.add(s.getId());
         }
         return authorized_ids;
+    }
+
+    /**
+     * Retourne la liste des salles disponibles pour un créneau
+     * @param date
+     * @param horaireDebut
+     * @param horaireFin
+     * @return
+     */
+    public List<Salle> getSallesDisponibles(LocalDate date, LocalTime horaireDebut, LocalTime horaireFin){
+        return salleRepository.findSallesDisponibles(
+                date, horaireDebut, horaireFin
+        );
+    }
+
+    /**
+     * Retourne la liste des salles libres pour une date
+     * @param date
+     * @return
+     */
+    public List<Salle> getSallesLibresByDate(LocalDate date) {
+        return salleRepository.findSallesLibresByDate(date);
     }
 
     /**

@@ -52,8 +52,12 @@ public class SpringSallesApplication implements CommandLineRunner {
 		LocalDate dateReservation = LocalDate.now();
 		LocalTime heureDebut = LocalTime.of(9, 30); // 09h30
 		LocalTime heureFin = LocalTime.of(11, 0);   // 11h00
+
+		LocalTime heureDebut2 = LocalTime.of(14, 00);
+		LocalTime heureFin2 = LocalTime.of(17, 00);
 		Reservation reservation = reservationRepository.save(new Reservation(dateReservation, heureDebut , heureFin, salle1));
 		Reservation reservation2 = reservationRepository.save(new Reservation(dateReservation, heureDebut , heureFin, salle2));
+		Reservation reservation3 = reservationRepository.save(new Reservation(dateReservation, heureDebut2 , heureFin2, salle1));
 	}
 
 	@Override

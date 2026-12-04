@@ -49,7 +49,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             @Param("horaireDebut") LocalTime horaireDebut
     );
 
-    //Pour trouver toutes les réservations
+    //Pour trouver les salles libres pour une date et un créneau demandé
     // Par salle id
     // ET date réservation
     // ET heure début avant telle heure

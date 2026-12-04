@@ -176,7 +176,7 @@ public class ConsoleAdmin {
     }
 
     /**
-     * Fonction qui affiche la liste des salles en fonction du créneau et/ou de la disponibilité sur une date et créneau donné
+     * Fonction qui affiche la liste des salles en fonction de la capacité et/ou de la disponibilité sur une date et créneau donné
      */
     public void showSallesByForm() throws Exception {
         LocalDate search_date = null;
@@ -202,9 +202,11 @@ public class ConsoleAdmin {
 
         //Si search_date ET search_capacity sont renseignés on recherche les deux conditions
         if (search_date!=null && search_capacity!=0){
-
+            //TODO
         //Si search_date seul est renseigné
         }else if (search_date != null){
+            //TODO On va chercher les salles qui sont disponibles pour la date demandée et le créneau demandé
+            lstResults = salleService.getSallesLibresByDate(search_date);
 
         //Si search_capacity seul est renseigné on va chercher la liste des salles par capacité
         }else if (search_capacity != 0){
