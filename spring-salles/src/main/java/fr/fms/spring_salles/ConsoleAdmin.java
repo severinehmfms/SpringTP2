@@ -59,8 +59,8 @@ public class ConsoleAdmin {
                 case 3:
                     //Afficher la liste des salles (tout, ou par critères)
                     showSallesByForm();
-                    System.out.println("Pour continuer, appuyez sur la touche ENTRÉE.");
-                    scanner.nextLine();
+                    /*System.out.println("Pour continuer, appuyez sur la touche ENTRÉE.");
+                    scanner.nextLine();*/
                     break;
                 case 0:
                     System.out.println("Au-revoir et à bientôt !");
@@ -84,8 +84,13 @@ public class ConsoleAdmin {
         LocalTime heureDebut = tabHours.get(0);
         LocalTime heureFin = tabHours.get(1);
 
-        //On ajoute la réservation dans la base
-        reservationService.addReservation(date, heureDebut, heureFin, idSalle);
+        //TODO Il faut d'abord vérifier que la salle est libre pour ce créneau... TODO fonction à écrire dans le service !!!!
+        if (reservationService.isSalleFree(idSalle, date, heureDebut, heureFin)){
+            //On ajoute la réservation dans la base
+            reservationService.addReservation(date, heureDebut, heureFin, idSalle);
+        }else{
+            System.out.println("Cette salle n'est pas disponible pendant ce créneau");
+        }
     }
 
     /**

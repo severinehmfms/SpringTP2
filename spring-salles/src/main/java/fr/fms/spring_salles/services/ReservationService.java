@@ -50,7 +50,7 @@ public class ReservationService {
      * Fonction pour savoir si une salle est libre ou non pour un créneau donné
      * @return
      */
-    public boolean isSalleFree(Date date, LocalTime horaireDebut, LocalTime horaireFin){
+    public boolean isSalleFree(long idSalle, LocalDate date, LocalTime horaireDebut, LocalTime horaireFin){
         //TODO On doit vérifier si aucune réservation n'a lieu dans cet intervalle d'horaires, ce jour là
 
 
