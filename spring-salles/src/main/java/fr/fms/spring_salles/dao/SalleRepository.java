@@ -35,11 +35,32 @@ public interface SalleRepository extends JpaRepository<Salle, Long> {
             @Param("horaireFin") LocalTime horaireFin
     );
 
+    //Idem mais on rajoute la capacité
+    @Query("""
+    SELECT s
+    FROM Salle s
+    WHERE NOT EXISTS (
+        SELECT r
+        FROM Reservation r
+        WHERE r.salle.id = s.id
+        AND r.date = :date
+        AND r.horaireDebut < :horaireFin
+        AND r.horaireFin > :horaireDebut
+    ) AND s.capacity <= capacity
+    """)
+    List<Salle> findSallesLibresByDateAndCapacity(
+            @Param("date") LocalDate date,
+            @Param("horaireDebut") LocalTime horaireDebut,
+            @Param("horaireFin") LocalTime horaireFin,
+            @Param("capacity") int capacity
+    );
+
     /**
      * Trouve les salles sans réservation pour une date
      * @param date
      * @return
      */
+    /*
     @Query("""
     SELECT s
     FROM Salle s
@@ -50,7 +71,26 @@ public interface SalleRepository extends JpaRepository<Salle, Long> {
         AND r.date = :date
     )
     """)
-    List<Salle> findSallesLibresByDate(@Param("date") LocalDate date);
+    List<Salle> findSallesLibresByDate(@Param("date") LocalDate date);*/
+
+    /**
+     * Trouve les salles sans réservation pour une date ET une capacité donnée
+     * @param date
+     * @return
+     */
+    /*
+    @Query("""
+    SELECT s
+    FROM Salle s
+    WHERE NOT EXISTS (
+        SELECT r
+        FROM Reservation r
+        WHERE r.salle.id = s.id
+        AND r.date = :date
+    ) AND s.capacity <= capacity
+    """)
+    List<Salle> findSallesLibresByDateAndCapacity(@Param("date") LocalDate date, @Param("capacity") int capacity);*/
+
 
     //Pour trouver les salles avec une capacité minimum passée en paramètre
     List<Salle> findByCapacityGreaterThanEqual(int capacity);

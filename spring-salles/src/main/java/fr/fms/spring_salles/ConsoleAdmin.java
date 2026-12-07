@@ -116,7 +116,7 @@ public class ConsoleAdmin {
         if (choice ==1){
             //Choix de la salle par l'utilisateur
             List<Salle> listSalles = salleService.getAllSalles();
-            showListSalles(listSalles);
+            showLstSalles(listSalles, "Choix de la salle");
             List<Long> authorizedIds = salleService.getSallesIdList(listSalles);
             idSalle = Functions.input_long(scanner, "Entrez le numéro de la salle parmi ceux cités ci-dessus :", authorizedIds);
             Salle salle = salleService.getSalleById(idSalle);
@@ -127,10 +127,11 @@ public class ConsoleAdmin {
             lstReservations = reservationService.getAllByDate(dateChoice);
         }
 
-        //Affichage des réservations TODO Afficher un joli tableau ça sera mieux
-        for (Reservation r : lstReservations) {
+        //Affichage des réservations
+        showLstReservations(lstReservations,"Liste des réservations");
+        /*for (Reservation r : lstReservations) {
             System.out.println("Id : " + r.getId() + " - Date : " + r.getDate() + " - Salle : " + r.getSalle().getName() + " - Horaire : de " + r.getHoraireDebut() + " à " + r.getHoraireFin() + "\n");
-        }
+        }*/
 
         //Sous menu et attente action de l'utilisateur
         waitActionDelForUser(lstReservations);
@@ -180,6 +181,8 @@ public class ConsoleAdmin {
      */
     public void showSallesByForm() throws Exception {
         LocalDate search_date = null;
+        LocalTime heureDebut = null;
+        LocalTime heureFin = null;
         int search_capacity = 0;
         List<Salle> lstResults = new ArrayList<>();
         //On demande à l'utilisateur s'il cherche pour un créneau précis? si oui , on lui demande date et créneaux
@@ -190,8 +193,8 @@ public class ConsoleAdmin {
             ArrayList<LocalTime> tabHours = Functions.inputCreneau(scanner,
                     "Entrez l'heure de début au format HH:mm, entre 8h et 18h",
                     "Entrez l'heure de fin au format HH:mm, entre 8h et 18h");
-            LocalTime heureDebut = tabHours.get(0);
-            LocalTime heureFin = tabHours.get(1);
+            heureDebut = tabHours.get(0);
+            heureFin = tabHours.get(1);
         }
 
         //On demande à l'utilisateur s'il cherche une salle avec une capacité minimale
@@ -201,13 +204,12 @@ public class ConsoleAdmin {
         }
 
         //Si search_date ET search_capacity sont renseignés on recherche les deux conditions
+        // à savoir une salle disponible TOUTE la journée qui sont disponibles pour la date et le créneau demandé ET une capacité minimale
         if (search_date!=null && search_capacity!=0){
-            //TODO
-        //Si search_date seul est renseigné
+            lstResults = salleService.getSallesDisponiblesAndCapacity(search_date, heureDebut, heureFin, search_capacity);
+        //Si search_date seul est renseigné on va chercher les salles qui sont disponibles pour la date et le créneau demandé
         }else if (search_date != null){
-            //TODO On va chercher les salles qui sont disponibles pour la date demandée et le créneau demandé
-            lstResults = salleService.getSallesLibresByDate(search_date);
-
+            lstResults = salleService.getSallesDisponibles(search_date, heureDebut, heureFin);
         //Si search_capacity seul est renseigné on va chercher la liste des salles par capacité
         }else if (search_capacity != 0){
             lstResults = salleService.getSallesByCapacityGreatherThan(search_capacity);
@@ -216,10 +218,15 @@ public class ConsoleAdmin {
             lstResults = salleService.getAllSalles();
         }
 
-        //Affichage des salles TODO Afficher un joli tableau ça sera mieux
-        for (Salle s : lstResults) {
-            System.out.println("Id : " + s.getId() + " - Nom : " + s.getName() + " - Capacité : " + s.getCapacity() + "\n");
+        if (lstResults.isEmpty()){
+            System.out.println("Aucune salle ne correspond à la recherche");
         }
+
+        //Affichage des salles
+        showLstSalles(lstResults,"Liste des salles");
+        /*for (Salle s : lstResults) {
+            System.out.println("Id : " + s.getId() + " - Nom : " + s.getName() + " - Capacité : " + s.getCapacity() + "\n");
+        }*/
 
         //Sous menu et attente action de l'utilisateur
         waitActionReserveForUser(lstResults);
@@ -265,11 +272,40 @@ public class ConsoleAdmin {
     }
 
     /**
-     * Fonction qui affiche la liste des salles
+     * Fonction qui affiche proprement une liste des salles passée en paramètre
      */
-    public void showListSalles(List<Salle> listSalles){
-        for (Salle s : listSalles) {
-            System.out.println("Id : " + s.getId() + " - Nom : " + s.getName() + " - Capacité : " + s.getCapacity() + "\n");
+    public void showLstSalles(List<Salle> listSalles, String titre){
+        if (!titre.equals("")) System.out.println("\n" + titre);
+        System.out.println("---------------------------------------------------------------------------------------------------------------------------------------");
+        System.out.printf("%-10s %-30s %-10s %n", "Identifiant", "Nom", "Capacité");
+        System.out.println("----------------------------------------------------------------------------------------------------------------------------------------");
+
+        for (Salle salle : listSalles) {
+            //System.out.println("Id : " + salle.getId() + " - Nom : " + salle.getName() + " - Capacité : " + salle.getCapacity() + "\n");
+            System.out.printf("%-10s %-30s %-10s %n",
+                    salle.getId(),
+                    salle.getName(),
+                    salle.getCapacity()
+            );
+        }
+    }
+
+    /**
+     * Fonction qui affiche proprement une liste des salles passée en paramètre
+     */
+    public void showLstReservations(List<Reservation> listReservations, String titre){
+        if (!titre.equals("")) System.out.println("\n" + titre);
+        System.out.println("---------------------------------------------------------------------------------------------------------------------------------------");
+        System.out.printf("%-10s %-30s %-30s %-30s %n", "Identifiant", "Date", "Créneau horaire", "Nom de la salle");
+        System.out.println("----------------------------------------------------------------------------------------------------------------------------------------");
+
+        for (Reservation reservation : listReservations) {
+            System.out.printf("%-10s %-30s %-30s %-30s %n",
+                    reservation.getId(),
+                    reservation.getDate(),
+                    reservation.getHoraireDebut() + " à " + reservation.getHoraireFin(),
+                    reservation.getSalle().getName()
+            );
         }
     }
 
@@ -292,7 +328,7 @@ public class ConsoleAdmin {
         System.out.println("Modification d'une salle");
         //Afficher la liste des salles
         List<Salle> lstSalles = salleService.getAllSalles();
-        showListSalles(lstSalles);
+        showLstSalles(lstSalles,"Choix de la salle à modifier");
         //On demande à l'utilisateur quel salle il souhaite modifier (id)
         List<Long> authorizedIds = salleService.getSallesIdList(lstSalles);
         long idSalle = Functions.input_long(scanner, "Entrez le numéro de la salle parmi ceux cités ci-dessus :", authorizedIds);
@@ -310,7 +346,7 @@ public class ConsoleAdmin {
         System.out.println("Suppression d'une salle");
         //Afficher la liste des salles
         List<Salle> lstSalles = salleService.getAllSalles();
-        showListSalles(lstSalles);
+        showLstSalles(lstSalles, "Choix de la salle à supprimer");
         //On demande à l'utilisateur quel article il souhaite supprimer (id)
         List<Long> authorizedIds = salleService.getSallesIdList(lstSalles);
         long idSalle = Functions.input_long(scanner, "Entrez le numéro de la salle à supprimer parmi ceux cités ci-dessus :", authorizedIds);

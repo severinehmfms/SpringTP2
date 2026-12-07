@@ -79,8 +79,20 @@ public class SalleService {
      * @param date
      * @return
      */
-    public List<Salle> getSallesLibresByDate(LocalDate date) {
+    /*public List<Salle> getSallesLibresByDate(LocalDate date) {
         return salleRepository.findSallesLibresByDate(date);
+    }*/
+
+    /**
+     * Retourne la liste des salles libres pour une date, un créneau ET une capacité
+     * @param date
+     * @return
+     */
+    /*public List<Salle> getSallesLibresByDateAndCapacity(LocalDate date, int capacity) {
+        return salleRepository.findSallesLibresByDateAndCapacity(date, capacity);
+    }*/
+    public List<Salle> getSallesDisponiblesAndCapacity(LocalDate date, LocalTime horaireDebut, LocalTime horaireFin, int capacity) {
+        return salleRepository.findSallesLibresByDateAndCapacity(date, horaireDebut, horaireFin, capacity);
     }
 
     /**
