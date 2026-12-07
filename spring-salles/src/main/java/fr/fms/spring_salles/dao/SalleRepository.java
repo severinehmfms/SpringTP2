@@ -15,7 +15,7 @@ public interface SalleRepository extends JpaRepository<Salle, Long> {
 
     List<Salle> findAllByOrderByIdAsc();
 
-    //TODO Prévoir requête élaborée FinByCreneau (heure début et heure de fin) et/ou par capacité
+    //Requête élaborée FinByCreneau (heure début et heure de fin) et/ou par capacité
     //Merci ChatGpt, il me reste 5 minutes c'est compliqué je préfère qu'il me fasse et m'explique que de ne pas faire du tout et donc ne pas comprendre
     @Query("""
     SELECT s
